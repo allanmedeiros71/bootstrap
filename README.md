@@ -14,11 +14,11 @@ curl -fsSL https://boot.medeiros.cloud | bash
 3. Registers the key on GitHub through `gh`, signing in from the browser or
    a phone, with no copy-and-paste of keys.
 4. Clones my private `scripts` repository into `~/Projects/scripts`.
-5. Hands over to `pos-install.sh`, which installs packages and applies my
+5. Hands over to `setup.sh`, which installs packages and applies my
    dotfiles with [chezmoi](https://www.chezmoi.io/).
 
 ```
-curl | bash  ──►  bootstrap.sh  ──►  scripts/pos-install.sh  ──►  chezmoi (dotfiles)
+curl | bash  ──►  bootstrap.sh  ──►  scripts/setup.sh  ──►  chezmoi (dotfiles)
 ```
 
 ### Android (Termux)
@@ -33,7 +33,7 @@ script prints the public key at the end so it can be added to my VPS.
 
 ```sh
 curl -fsSL https://boot.medeiros.cloud | bash -s -- --dry-run            # show what would run
-curl -fsSL https://boot.medeiros.cloud | bash -s -- --only dotfiles,apps # passed on to pos-install
+curl -fsSL https://boot.medeiros.cloud | bash -s -- --only dotfiles,apps # passed on to setup.sh
 curl -fsSL https://boot.medeiros.cloud | bash -s -- --bootstrap-only     # stop after the clone
 ```
 

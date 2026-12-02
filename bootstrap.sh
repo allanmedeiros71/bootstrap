@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bootstrap.sh — primeiros passos num PC zerado, até entregar ao pos-install.sh
+# bootstrap.sh — primeiros passos num PC zerado, até entregar ao setup.sh
 #
 #   curl -fsSL https://boot.medeiros.cloud | bash
 #   curl -fsSL https://boot.medeiros.cloud | bash -s -- --only dotfiles,apps
@@ -12,15 +12,15 @@
 #   3. cadastro da chave no GitHub com o gh — login pelo navegador ou pelo celular,
 #      sem copiar e colar a chave
 #   4. clone de allanmedeiros71/scripts em ~/Projects/scripts
-#   5. exec pos-install.sh com os argumentos recebidos (ele chama o chezmoi)
+#   5. exec setup.sh com os argumentos recebidos (ele chama o chezmoi)
 #
 # Android (Termux): mesmas etapas 1 a 3 com o pkg (sem sudo), e no lugar das 4 e 5 o
-# chezmoi init --apply direto, que usa o perfil android dos dotfiles. O pos-install.sh é
+# chezmoi init --apply direto, que usa o perfil android dos dotfiles. O setup.sh é
 # de desktop e o repo scripts não vai para o celular.
 #
-# Opções próprias (as demais vão para o pos-install.sh):
-#   --bootstrap-only   para depois do clone, sem rodar o pos-install.sh
-#   -n, --dry-run      mostra o que faria; com o repo já clonado, roda o pos-install.sh --dry-run
+# Opções próprias (as demais vão para o setup.sh):
+#   --bootstrap-only   para depois do clone, sem rodar o setup.sh
+#   -n, --dry-run      mostra o que faria; com o repo já clonado, roda o setup.sh --dry-run
 #   -h, --help         esta ajuda
 #
 # Variáveis de ambiente:
@@ -77,10 +77,10 @@ usage() {  # texto embutido: com curl | bash não há arquivo para ler o cabeça
     cat <<'TXT'
 Uso: curl -fsSL https://boot.medeiros.cloud | bash [-s -- opções]
 
-  --bootstrap-only   para depois do clone, sem rodar o pos-install.sh
-  -n, --dry-run      mostra o que faria (repassado ao pos-install.sh)
+  --bootstrap-only   para depois do clone, sem rodar o setup.sh
+  -n, --dry-run      mostra o que faria (repassado ao setup.sh)
   -h, --help         esta ajuda
-  demais opções      vão para o pos-install.sh (ex.: --only dotfiles,apps)
+  demais opções      vão para o setup.sh (ex.: --only dotfiles,apps)
 
 Variáveis: GH_TOKEN (escopo admin:public_key; pula o login), SCRIPTS_REPO, SCRIPTS_DIR
 TXT
@@ -178,7 +178,7 @@ ensure_key() {
     $DRY_RUN && return
 
     # No agente, a senha digitada uma vez vale para o clone e para o chezmoi
-    # (o pos-install.sh herda o SSH_AUTH_SOCK)
+    # (o setup.sh herda o SSH_AUTH_SOCK)
     if [ -z "${SSH_AUTH_SOCK:-}" ]; then
         # O OpenSSH 10.1+ cria o socket em ~/.ssh/agent/ e não cria a pasta (visto no Termux)
         mkdir -p -m 700 "$HOME/.ssh/agent"
@@ -376,20 +376,20 @@ main() {
     clone_scripts
     cleanup
 
-    local pos="$SCRIPTS_DIR/pos-install.sh"
+    local setup="$SCRIPTS_DIR/setup.sh"
     if $ONLY_BOOTSTRAP; then
         title "Pronto"
-        info "Próximo passo: $pos"
+        info "Próximo passo: $setup"
         exit 0
     fi
-    if [ ! -x "$pos" ]; then
-        $DRY_RUN && { info "[dry-run] executaria $pos ${pass[*]+${pass[*]}}"; exit 0; }
-        die "$pos não encontrado"
+    if [ ! -x "$setup" ]; then
+        $DRY_RUN && { info "[dry-run] executaria $setup ${pass[*]+${pass[*]}}"; exit 0; }
+        die "$setup não encontrado"
     fi
 
-    title "Passando para o pos-install.sh"
+    title "Passando para o setup.sh"
     # ${pass[@]+…}: bash 3.2 (macOS) reclama de array vazio com set -u
-    exec "$pos" ${pass[@]+"${pass[@]}"} <"$TTY"
+    exec "$setup" ${pass[@]+"${pass[@]}"} <"$TTY"
 }
 
 # Só aqui algo é executado: se o download parar no meio, nada roda pela metade
